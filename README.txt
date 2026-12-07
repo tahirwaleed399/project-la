@@ -1,10 +1,7 @@
 Double-click run.cmd to start. The Python environment is already set up here.
 
-Read the code in this order:
-1. main.py        Settings and the five steps of the experiment.
-2. image_tools.py Loading an image, adding noise, and calculating MSE.
-3. svd.py         Our SVD function and rank-k image reconstruction.
-4. output_tools.py Saving the text report and image comparison.
+All the code is in main.py: settings at the top, then the functions,
+and the experiment itself at the bottom.
 
 Change image_name, noise_level, seed, ranks, or show_plot near the top of main.py.
 Choose an image from images/. Each image is resized to 256 x 256 grayscale.
