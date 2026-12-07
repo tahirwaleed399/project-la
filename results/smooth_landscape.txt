@@ -1,0 +1,11 @@
+Image: smooth_landscape.png
+Size: (256, 256)
+Noise standard deviation: 25
+Seed: 42
+Ranks tested: [5, 50, 256]
+Noisy MSE: 618.040693
+Rank 5 MSE: 65.791628
+Rank 50 MSE: 326.022361
+Rank 256 MSE: 618.040693
+Checks passed: dimensions, pixel bounds, seed, and full rank.
+At least one tested rank improved MSE.
