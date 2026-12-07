@@ -6,9 +6,9 @@ from PIL import Image
 
 # basic variabla 
 image_name = "smooth_landscape.png"
-noise_level = 25
+noise_levels = [10, 25, 50]
 seed = 42
-ranks = [5, 50]
+ranks = [5, 20, 50]
 show_plot = True
 
 
@@ -39,6 +39,11 @@ def add_noise(original, noise_level, seed):
 def calculate_mse(original, reconstructed):
     difference = original - reconstructed
     return float(np.mean(difference * difference))
+
+
+# psnr in dB, more is better
+def calculate_psnr(mse):
+    return float(10 * np.log10(255 ** 2 / mse))
 
 
 # our own svd funtion
@@ -126,7 +131,7 @@ def reconstruct_image(U, singular_values, Vt, rank):
 
 
 # save numbers in txt file
-def save_report(image_name, noise_level, seed, ranks, errors):
+def save_report(image_name, seed, table):
     os.makedirs(results_folder, exist_ok=True)
     name = os.path.splitext(image_name)[0]
     report_path = os.path.join(results_folder, name + ".txt")
@@ -134,42 +139,36 @@ def save_report(image_name, noise_level, seed, ranks, errors):
     with open(report_path, "w", encoding="utf-8") as report:
         report.write("Image: " + image_name + "\n")
         report.write("Size: 256 x 256\n")
-        report.write("Noise standard deviation: " + str(noise_level) + "\n")
         report.write("Seed: " + str(seed) + "\n")
-        report.write("Ranks tested: " + str(ranks) + "\n")
-        report.write("Noisy MSE: " + str(round(errors[1], 6)) + "\n")
+        report.write("PSNR = 10 * log10(255^2 / MSE), both compared with the clean image\n\n")
+        report.write("Noise\tImage\t\tMSE\t\tPSNR (dB)\tBetter than noisy?\n")
 
-        for i in range(len(ranks)):
-            line = "Rank " + str(ranks[i]) + " MSE: " + str(round(errors[i + 2], 6))
+        for noise_level, title, mse, psnr, better in table:
+            line = str(noise_level) + "\t" + title.ljust(8) + "\t" + format(mse, ".2f")
+            line = line + "\t\t" + format(psnr, ".2f") + "\t\t" + better
             report.write(line + "\n")
 
     return report_path
 
 
-# show all imges side by side
-def save_comparison(image_name, noise_level, seed, images, titles,
-                    errors, show_plot):
+# show all imges side by side, one row for each noise level
+def save_comparison(image_name, noise_levels, image_rows, title_rows, show_plot):
     os.makedirs(results_folder, exist_ok=True)
     name = os.path.splitext(image_name)[0]
     plot_path = os.path.join(results_folder, name + ".png")
 
-    image_count = len(images)
-    plt.figure(figsize=(15, 4))
+    row_count = len(image_rows)
+    column_count = len(image_rows[0])
+    plt.figure(figsize=(2.8 * column_count, 3.4 * row_count))
 
-    for i in range(image_count):
-        plt.subplot(1, image_count, i + 1)
-        plt.imshow(images[i], cmap="gray", vmin=0, vmax=255)
+    for row in range(row_count):
+        for column in range(column_count):
+            plt.subplot(row_count, column_count, row * column_count + column + 1)
+            plt.imshow(image_rows[row][column], cmap="gray", vmin=0, vmax=255)
+            plt.title(title_rows[row][column])
+            plt.axis("off")
 
-        title = titles[i]
-        if i > 0:
-            title = title + "\nMSE: " + str(round(errors[i], 2))
-
-        plt.title(title)
-        plt.axis("off")
-
-    heading = image_name + " | noise = " + str(noise_level)
-    heading = heading + " | seed = " + str(seed)
-    plt.suptitle(heading)
+    plt.suptitle(image_name + " | noise levels = " + str(noise_levels))
     plt.tight_layout()
     plt.savefig(plot_path, dpi=150)
 
@@ -180,47 +179,94 @@ def save_comparison(image_name, noise_level, seed, images, titles,
     return plot_path
 
 
+# graph of psnr vs rank
+def save_psnr_plot(image_name, noise_levels, ranks, psnr_rows, noisy_psnrs, show_plot):
+    os.makedirs(results_folder, exist_ok=True)
+    name = os.path.splitext(image_name)[0]
+    plot_path = os.path.join(results_folder, name + "_psnr.png")
+
+    plt.figure(figsize=(8, 5))
+
+    for i in range(len(noise_levels)):
+        line = plt.plot(ranks, psnr_rows[i], marker="o",
+                        label="noise " + str(noise_levels[i]))
+        # dotted line is the noisy image, above it means we improved
+        plt.axhline(noisy_psnrs[i], color=line[0].get_color(), linestyle=":")
+
+    plt.xlabel("Rank (k)")
+    plt.ylabel("PSNR (dB)")
+    plt.title(image_name + " | dotted = noisy image")
+    plt.legend()
+    plt.grid(True)
+    plt.tight_layout()
+    plt.savefig(plot_path, dpi=150)
+
+    if show_plot:
+        plt.show()
+
+    plt.close()
+    return plot_path
+
 
 # main part starts here
 print("Loading the image...")
 original = load_image(image_name)
-
-print("Adding some noise...")
-noisy = add_noise(original, noise_level, seed)
-noisy_error = calculate_mse(original, noisy)
-
-print("Calculating the SVD...")
-# svd only once, its slow
-U, singular_values, Vt = manual_svd(noisy)
 
 # also check full rank
 full_rank = original.shape[0]
 ranks.append(full_rank)
 
 # lists to store evrything
-images = [original, noisy]
-titles = ["Original", "Noisy"]
-errors = [0.0, noisy_error]
+table = []
+image_rows = []
+title_rows = []
+psnr_rows = []
+noisy_psnrs = []
 
-print("Rebuilding the image at each rank...")
-print("Noisy MSE: " + str(round(noisy_error, 6)))
+# same steps for every noise level
+for noise_level in noise_levels:
+    print("\nNoise level " + str(noise_level))
+    noisy = add_noise(original, noise_level, seed)
+    noisy_error = calculate_mse(original, noisy)
+    noisy_psnr = calculate_psnr(noisy_error)
+    print("Noisy    MSE: " + format(noisy_error, ".2f") + "  PSNR: " + format(noisy_psnr, ".2f"))
 
-# try every rank one by one
-for rank in ranks:
-    reconstructed = reconstruct_image(U, singular_values, Vt, rank)
-    error = calculate_mse(original, reconstructed)
+    # svd of the noisy one, only once becuase its slow
+    U, singular_values, Vt = manual_svd(noisy)
 
-    images.append(reconstructed)
-    titles.append("Rank " + str(rank))
-    errors.append(error)
+    images = [original, noisy]
+    titles = ["Original", "Noise " + str(noise_level) + "\nPSNR: " + format(noisy_psnr, ".2f")]
+    psnrs = []
+    table.append([noise_level, "Noisy", noisy_error, noisy_psnr, "-"])
 
-    print("Rank " + str(rank) + " MSE: " + str(round(error, 6)))
+    # try every rank one by one
+    for rank in ranks:
+        reconstructed = reconstruct_image(U, singular_values, Vt, rank)
+        error = calculate_mse(original, reconstructed)
+        psnr = calculate_psnr(error)
 
-print("Saving the results...")
+        # small gap so rounding dont count as improvment
+        better = "Yes" if error < noisy_error - 0.001 else "No"
+
+        images.append(reconstructed)
+        titles.append("Rank " + str(rank) + "\nPSNR: " + format(psnr, ".2f"))
+        psnrs.append(psnr)
+        table.append([noise_level, "Rank " + str(rank), error, psnr, better])
+
+        print("Rank " + str(rank).ljust(3) + " MSE: " + format(error, ".2f")
+              + "  PSNR: " + format(psnr, ".2f"))
+
+    image_rows.append(images)
+    title_rows.append(titles)
+    psnr_rows.append(psnrs)
+    noisy_psnrs.append(noisy_psnr)
+
+print("\nSaving the results...")
 # save the resluts
-report_file = save_report(image_name, noise_level, seed, ranks, errors)
-plot_file = save_comparison(image_name, noise_level, seed, images, titles,
-                            errors, show_plot)
+report_file = save_report(image_name, seed, table)
+plot_file = save_comparison(image_name, noise_levels, image_rows, title_rows, show_plot)
+psnr_file = save_psnr_plot(image_name, noise_levels, ranks, psnr_rows, noisy_psnrs, show_plot)
 
 print("Report: " + report_file)
 print("Plot: " + plot_file)
+print("PSNR plot: " + psnr_file)

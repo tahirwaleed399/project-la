@@ -1,0 +1,21 @@
+Image: random_texture.png
+Size: 256 x 256
+Seed: 42
+PSNR = 10 * log10(255^2 / MSE), both compared with the clean image
+
+Noise	Image		MSE		PSNR (dB)	Better than noisy?
+10	Noisy   	100.37		28.11		-
+10	Rank 5  	2882.70		13.53		No
+10	Rank 20 	2334.60		14.45		No
+10	Rank 50 	1524.78		16.30		No
+10	Rank 256	100.37		28.11		No
+25	Noisy   	613.48		20.25		-
+25	Rank 5  	2914.70		13.48		No
+25	Rank 20 	2459.81		14.22		No
+25	Rank 50 	1790.08		15.60		No
+25	Rank 256	613.48		20.25		No
+50	Noisy   	2181.81		14.74		-
+50	Rank 5  	3011.29		13.34		No
+50	Rank 20 	2856.93		13.57		No
+50	Rank 50 	2589.94		14.00		No
+50	Rank 256	2181.81		14.74		No

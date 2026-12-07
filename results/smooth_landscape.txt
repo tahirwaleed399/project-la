@@ -1,9 +1,21 @@
 Image: smooth_landscape.png
 Size: 256 x 256
-Noise standard deviation: 25
 Seed: 42
-Ranks tested: [5, 50, 256]
-Noisy MSE: 618.040693
-Rank 5 MSE: 65.791628
-Rank 50 MSE: 326.022361
-Rank 256 MSE: 618.040693
+PSNR = 10 * log10(255^2 / MSE), both compared with the clean image
+
+Noise	Image		MSE		PSNR (dB)	Better than noisy?
+10	Noisy   	100.18		28.12		-
+10	Rank 5  	41.85		31.91		Yes
+10	Rank 20 	28.77		33.54		Yes
+10	Rank 50 	53.51		30.85		Yes
+10	Rank 256	100.18		28.12		No
+25	Noisy   	618.04		20.22		-
+25	Rank 5  	65.79		29.95		Yes
+25	Rank 20 	160.32		26.08		Yes
+25	Rank 50 	326.02		23.00		Yes
+25	Rank 256	618.04		20.22		No
+50	Noisy   	2191.79		14.72		-
+50	Rank 5  	173.75		25.73		Yes
+50	Rank 20 	562.65		20.63		Yes
+50	Rank 50 	1144.18		17.55		Yes
+50	Rank 256	2191.79		14.72		No

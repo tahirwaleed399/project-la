@@ -3,7 +3,7 @@ To start, run: .venv\Scripts\python.exe main.py (the environment is already set 
 All the code is in main.py: settings at the top, then the functions,
 and the experiment itself at the bottom.
 
-Change image_name, noise_level, seed, ranks, or show_plot near the top of main.py.
+Change image_name, noise_levels, seed, ranks, or show_plot near the top of main.py.
 Choose an image from images/. Each image is resized to 256 x 256 grayscale.
 Full rank (256) is automatically added to the ranks you choose.
 
@@ -20,9 +20,10 @@ matrix[:k, :]  The first k rows.
 matrix[:, :k]  The first k columns.
 np.dot(A, B)   Matrix multiplication (or a dot product for vectors).
 
-The report and comparison plot are saved in results/.
+The table, image comparison, and PSNR-versus-rank plot are saved in results/.
 Running again replaces the results for that image.
 MSE measures the difference from the original image; lower is better.
+PSNR = 10 * log10(255^2 / MSE) in dB; higher is better.
 A smaller rank can reduce noise, but can also remove real image details.
 
 On another computer, set up once:

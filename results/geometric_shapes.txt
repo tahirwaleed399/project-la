@@ -1,0 +1,21 @@
+Image: geometric_shapes.png
+Size: 256 x 256
+Seed: 42
+PSNR = 10 * log10(255^2 / MSE), both compared with the clean image
+
+Noise	Image		MSE		PSNR (dB)	Better than noisy?
+10	Noisy   	100.32		28.12		-
+10	Rank 5  	253.32		24.09		No
+10	Rank 20 	69.09		29.74		Yes
+10	Rank 50 	55.26		30.71		Yes
+10	Rank 256	100.32		28.12		No
+25	Noisy   	610.19		20.28		-
+25	Rank 5  	275.16		23.73		Yes
+25	Rank 20 	178.73		25.61		Yes
+25	Rank 50 	321.13		23.06		Yes
+25	Rank 256	610.19		20.28		No
+50	Noisy   	2094.23		14.92		-
+50	Rank 5  	356.87		22.61		Yes
+50	Rank 20 	577.33		20.52		Yes
+50	Rank 50 	1098.47		17.72		Yes
+50	Rank 256	2094.23		14.92		No
