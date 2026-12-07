@@ -1,4 +1,4 @@
-Double-click run.cmd to start. The Python environment is already set up here.
+To start, run: .venv\Scripts\python.exe main.py (the environment is already set up here).
 
 All the code is in main.py: settings at the top, then the functions,
 and the experiment itself at the bottom.
